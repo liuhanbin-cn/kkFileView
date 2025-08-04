@@ -39,6 +39,8 @@ public class DownloadUtils {
     private static final String URL_PARAM_FTP_USERNAME = "ftp.username";
     private static final String URL_PARAM_FTP_PASSWORD = "ftp.password";
     private static final String URL_PARAM_FTP_CONTROL_ENCODING = "ftp.control.encoding";
+    private static final String URL_PARAM_ACCESS_TOKEN_NAME = "token.name";
+    private static final String URL_PARAM_ACCESS_TOKEN_VALUE = "token.value";
     private static final RestTemplate restTemplate = new RestTemplate();
     private static  final HttpComponentsClientHttpRequestFactory factory = new HttpComponentsClientHttpRequestFactory();
     private static final ObjectMapper mapper = new ObjectMapper();
@@ -98,6 +100,11 @@ public class DownloadUtils {
                     restTemplate.setRequestFactory(factory);
                     RequestCallback requestCallback = request -> {
                         request.getHeaders().setAccept(Arrays.asList(MediaType.APPLICATION_OCTET_STREAM, MediaType.ALL));
+                        String accessTokenName = WebUtils.getUrlParameterReg(fileAttribute.getUrl(), URL_PARAM_ACCESS_TOKEN_NAME);
+                        String accessTokenValue = WebUtils.getUrlParameterReg(fileAttribute.getUrl(), URL_PARAM_ACCESS_TOKEN_VALUE);
+                        if (StringUtils.hasText(accessTokenValue)) {
+                            request.getHeaders().add(accessTokenName, accessTokenValue);
+                        }
                         String proxyAuthorization = fileAttribute.getKkProxyAuthorization();
                         if(StringUtils.hasText(proxyAuthorization)){
                             Map<String,String>  proxyAuthorizationMap = mapper.readValue(proxyAuthorization, Map.class);
